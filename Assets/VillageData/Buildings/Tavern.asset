@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96abd12534d9745b69b08b80d61b8bf8, type: 3}
+  m_Name: Tavern
+  m_EditorClassIdentifier: Assembly-CSharp::ThePale.Spawner.BuildingDefinition
+  buildingName: Tavern
+  locationType: 2
+  prefab: {fileID: 919132149155446097, guid: bd0ac1f0279df4d0e80a177bc0bd9592, type: 3}
+  scale: {x: 1, y: 1, z: 1}
+  rotationOffset: {x: 0, y: 0, z: 0}
+  maxOccupants: 10
+  occupantSpotOffsets: []
+  openHour: 10
+  closeHour: 23
+  minSpacing: 12
+  priority: 8
+  terrainYOffset: 0.05
+  alignToTerrain: 0

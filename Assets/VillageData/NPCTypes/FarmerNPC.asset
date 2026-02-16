@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82c075d6234824d54b234ea44840e2ca, type: 3}
+  m_Name: FarmerNPC
+  m_EditorClassIdentifier: Assembly-CSharp::ThePale.Spawner.NPCDefinition
+  baseName: Farmer
+  archetype: 1
+  prefab: {fileID: 540433896982100480, guid: eb2e3d980fe9b49ea8e4b5bb1b809ba8, type: 3}
+  scale: {x: 1, y: 1, z: 1}
+  startingHunger: 100
+  startingEnergy: 100
+  startingGold: 20
+  minAge: 20
+  maxAge: 50
+  hasJob: 1
+  workStartHour: 8
+  workEndHour: 17
+  visitsTavern: 1
+  tavernChance: 0.3
+  workplaceType: 1
+  noWorkplaceNeeded: 0
+  possibleNames: []
