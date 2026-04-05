@@ -221,6 +221,30 @@ namespace ThePale.Core
             Debug.Log($"[{npcName}] Arrived at {location.locationName}, now {stateOnArrival}");
         }
 
+        /// <summary>
+        /// Colony / player order: change job site. Schedule uses it on the next work block; does not teleport.
+        /// </summary>
+        public bool AssignWorkplace(Location newWorkplace)
+        {
+            if (_isDead || newWorkplace == null)
+                return false;
+
+            Location prev = workplace;
+            workplace = newWorkplace;
+            if (Schedule != null)
+                Schedule.hasJob = true;
+
+            EventBus.Publish(new NPCWorkplaceReassignedEvent
+            {
+                npc = this,
+                previousWorkplace = prev,
+                newWorkplace = newWorkplace
+            });
+
+            Debug.Log($"[{npcName}] Workplace set to {newWorkplace.locationName}");
+            return true;
+        }
+
         // ============================================
         // DEATH
         // ============================================

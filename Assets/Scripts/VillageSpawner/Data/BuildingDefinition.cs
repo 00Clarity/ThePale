@@ -24,6 +24,19 @@ namespace ThePale.Spawner
         [Tooltip("The prefab to spawn. If null, spawns a placeholder cube.")]
         public GameObject prefab;
 
+        [Header("Interactables (optional)")]
+        [Tooltip("If true, spawner will instantiate interactablesPrefab as a child of the spawned building.")]
+        public bool spawnInteractables = false;
+
+        [Tooltip("Prefab containing interactable props for this building (beds, chests, forge, etc.).")]
+        public GameObject interactablesPrefab;
+
+        [Tooltip("Local position offset applied to interactablesPrefab after parenting to the building.")]
+        public Vector3 interactablesLocalOffset = Vector3.zero;
+
+        [Tooltip("If true, interactables inherit building rotation; if false, they keep world rotation.")]
+        public bool interactablesInheritRotation = true;
+
         [Tooltip("Scale to apply to the prefab")]
         public Vector3 scale = Vector3.one;
 
@@ -51,9 +64,20 @@ namespace ThePale.Spawner
         [Tooltip("Minimum distance from other buildings of any type")]
         public float minSpacing = 5f;
 
+        [Tooltip("Horizontal footprint radius for spacing (XZ). 0 = estimate from prefab mesh bounds.")]
+        public float placementFootprintRadius;
+
         [Tooltip("How important is this building? Higher = placed first, closer to center")]
         [Range(0, 10)]
         public int priority = 5;
+
+        [Header("Colony — build costs (player orders)")]
+        [Tooltip("Wood spent when ColonyPlayerOrders.TryOrderBuild succeeds.")]
+        public int buildCostWood;
+        [Tooltip("Stone spent on build.")]
+        public int buildCostStone;
+        [Tooltip("Food/rations spent on build (optional).")]
+        public int buildCostFood;
 
         [Header("Terrain")]
         [Tooltip("Offset from terrain surface (Y axis)")]
@@ -79,5 +103,28 @@ namespace ThePale.Spawner
             }
             return defaults;
         }
+
+#if UNITY_EDITOR
+        void OnValidate()
+        {
+            // Editor-only convenience: if props FBX exists and isn't linked yet, auto-link it.
+            if (prefab == null || interactablesPrefab != null)
+                return;
+
+            string prefabPath = UnityEditor.AssetDatabase.GetAssetPath(prefab);
+            if (string.IsNullOrEmpty(prefabPath))
+                return;
+
+            string baseName = System.IO.Path.GetFileNameWithoutExtension(prefabPath);
+            string propsPath = $"Assets/Models/town-props/{baseName}_props.fbx";
+            var props = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(propsPath);
+            if (props == null)
+                return;
+
+            interactablesPrefab = props;
+            spawnInteractables = true;
+            UnityEditor.EditorUtility.SetDirty(this);
+        }
+#endif
     }
 }

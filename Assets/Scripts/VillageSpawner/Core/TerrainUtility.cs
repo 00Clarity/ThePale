@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ThePale.Spawner
@@ -7,6 +9,52 @@ namespace ThePale.Spawner
     /// </summary>
     public static class TerrainUtility
     {
+        static readonly RaycastHit[] s_raycastHits = new RaycastHit[48];
+
+        /// <summary>
+        /// Terrain tile whose bounds contain this world XZ (for multi-tile / procedural maps).
+        /// </summary>
+        public static Terrain ResolveTerrainAt(Vector3 worldPosition)
+        {
+            Terrain[] terrains = Terrain.activeTerrains;
+            if (terrains != null && terrains.Length > 0)
+            {
+                for (int i = 0; i < terrains.Length; i++)
+                {
+                    Terrain t = terrains[i];
+                    if (t == null || t.terrainData == null) continue;
+                    if (ContainsXZ(t, worldPosition))
+                        return t;
+                }
+            }
+
+            Terrain active = Terrain.activeTerrain;
+            if (active != null && active.terrainData != null && ContainsXZ(active, worldPosition))
+                return active;
+
+            return null;
+        }
+
+        static bool ContainsXZ(Terrain terrain, Vector3 worldPosition)
+        {
+            Vector3 o = terrain.transform.position;
+            Vector3 s = terrain.terrainData.size;
+            return worldPosition.x >= o.x && worldPosition.x <= o.x + s.x &&
+                   worldPosition.z >= o.z && worldPosition.z <= o.z + s.z;
+        }
+
+        /// <summary>
+        /// World-space surface Y at XZ. Uses <see cref="Terrain.SampleHeight"/> (heightfield), not arbitrary colliders.
+        /// </summary>
+        public static bool TrySampleTerrainWorldY(Vector3 worldXZ, out float worldY)
+        {
+            worldY = worldXZ.y;
+            Terrain t = ResolveTerrainAt(worldXZ);
+            if (t == null) return false;
+            worldY = t.SampleHeight(new Vector3(worldXZ.x, 0f, worldXZ.z));
+            return true;
+        }
+
         /// <summary>
         /// Snap a position to the terrain surface below it.
         /// </summary>
@@ -14,26 +62,33 @@ namespace ThePale.Spawner
         /// <param name="yOffset">Additional Y offset from terrain surface</param>
         /// <param name="maxRayDistance">How far up to start the raycast</param>
         /// <returns>Snapped position, or original if no terrain found</returns>
-        public static Vector3 SnapToTerrain(Vector3 position, float yOffset = 0f, float maxRayDistance = 1000f)
+        public static Vector3 SnapToTerrain(Vector3 position, float yOffset = 0f, float maxRayDistance = 2000f)
         {
-            // Cast ray downward from above
-            Vector3 rayOrigin = position + Vector3.up * maxRayDistance;
-            
-            if (Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, maxRayDistance * 2f, GetTerrainMask()))
-            {
-                return new Vector3(position.x, hit.point.y + yOffset, position.z);
-            }
+            if (TrySampleTerrainWorldY(position, out float y))
+                return new Vector3(position.x, y + yOffset, position.z);
 
-            // Fallback: try Unity Terrain directly
-            Terrain terrain = Terrain.activeTerrain;
-            if (terrain != null)
+            // No heightfield tile: raycast and take the first TerrainCollider hit (not buildings / props)
+            Vector3 rayOrigin = position + Vector3.up * maxRayDistance;
+            int n = Physics.RaycastNonAlloc(rayOrigin, Vector3.down, s_raycastHits, maxRayDistance * 2f, ~0, QueryTriggerInteraction.Ignore);
+            if (n > 0)
             {
-                float terrainHeight = terrain.SampleHeight(position) + terrain.transform.position.y;
-                return new Vector3(position.x, terrainHeight + yOffset, position.z);
+                Array.Sort(s_raycastHits, 0, n, RaycastHitDistanceComparer.Instance);
+                for (int i = 0; i < n; i++)
+                {
+                    Collider c = s_raycastHits[i].collider;
+                    if (c is TerrainCollider || c.GetComponent<Terrain>() != null)
+                        return new Vector3(position.x, s_raycastHits[i].point.y + yOffset, position.z);
+                }
             }
 
             Debug.LogWarning($"[TerrainUtility] Could not find terrain at {position}");
             return position;
+        }
+
+        sealed class RaycastHitDistanceComparer : IComparer<RaycastHit>
+        {
+            public static readonly RaycastHitDistanceComparer Instance = new RaycastHitDistanceComparer();
+            public int Compare(RaycastHit a, RaycastHit b) => a.distance.CompareTo(b.distance);
         }
 
         /// <summary>
@@ -44,44 +99,45 @@ namespace ThePale.Spawner
         /// <param name="alignToSlope">If true, rotates to match terrain normal</param>
         public static void SnapTransformToTerrain(Transform transform, float yOffset = 0f, bool alignToSlope = false)
         {
-            Vector3 rayOrigin = transform.position + Vector3.up * 500f;
-
-            if (Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, 1000f, GetTerrainMask()))
+            Vector3 p = transform.position;
+            if (TrySampleTerrainWorldY(p, out float y))
             {
-                // Set position
-                transform.position = new Vector3(transform.position.x, hit.point.y + yOffset, transform.position.z);
-
-                // Align to slope if requested
+                transform.position = new Vector3(p.x, y + yOffset, p.z);
                 if (alignToSlope)
-                {
-                    // Keep the object's forward direction but align up to terrain normal
-                    Vector3 forward = Vector3.Cross(transform.right, hit.normal);
-                    if (forward != Vector3.zero)
-                    {
-                        transform.rotation = Quaternion.LookRotation(forward, hit.normal);
-                    }
-                }
+                    ApplyTerrainSlopeRotation(transform, transform.position);
+                return;
             }
-            else
-            {
-                // Fallback to Unity Terrain
-                Terrain terrain = Terrain.activeTerrain;
-                if (terrain != null)
-                {
-                    float height = terrain.SampleHeight(transform.position) + terrain.transform.position.y;
-                    transform.position = new Vector3(transform.position.x, height + yOffset, transform.position.z);
 
-                    if (alignToSlope)
+            Vector3 rayOrigin = p + Vector3.up * 2000f;
+            int hits = Physics.RaycastNonAlloc(rayOrigin, Vector3.down, s_raycastHits, 4000f, ~0, QueryTriggerInteraction.Ignore);
+            if (hits > 0)
+            {
+                Array.Sort(s_raycastHits, 0, hits, RaycastHitDistanceComparer.Instance);
+                for (int i = 0; i < hits; i++)
+                {
+                    Collider c = s_raycastHits[i].collider;
+                    if (c is TerrainCollider || c.GetComponent<Terrain>() != null)
                     {
-                        Vector3 normal = GetTerrainNormal(transform.position);
-                        Vector3 forward = Vector3.Cross(transform.right, normal);
-                        if (forward != Vector3.zero)
+                        RaycastHit hit = s_raycastHits[i];
+                        transform.position = new Vector3(p.x, hit.point.y + yOffset, p.z);
+                        if (alignToSlope)
                         {
-                            transform.rotation = Quaternion.LookRotation(forward, normal);
+                            Vector3 forward = Vector3.Cross(transform.right, hit.normal);
+                            if (forward != Vector3.zero)
+                                transform.rotation = Quaternion.LookRotation(forward, hit.normal);
                         }
+                        return;
                     }
                 }
             }
+        }
+
+        static void ApplyTerrainSlopeRotation(Transform transform, Vector3 worldSamplePoint)
+        {
+            Vector3 normal = GetTerrainNormal(worldSamplePoint);
+            Vector3 forward = Vector3.Cross(transform.right, normal);
+            if (forward != Vector3.zero)
+                transform.rotation = Quaternion.LookRotation(forward, normal);
         }
 
         /// <summary>
@@ -98,25 +154,28 @@ namespace ThePale.Spawner
         /// </summary>
         public static Vector3 GetTerrainNormal(Vector3 position)
         {
-            Vector3 rayOrigin = position + Vector3.up * 500f;
-
-            if (Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, 1000f, GetTerrainMask()))
-            {
-                return hit.normal;
-            }
-
-            // Fallback to Unity Terrain
-            Terrain terrain = Terrain.activeTerrain;
-            if (terrain != null)
+            Terrain terrain = ResolveTerrainAt(position);
+            if (terrain != null && terrain.terrainData != null)
             {
                 TerrainData data = terrain.terrainData;
                 Vector3 terrainPos = terrain.transform.position;
-                
-                // Convert world position to terrain-local normalized coordinates
                 float normX = (position.x - terrainPos.x) / data.size.x;
                 float normZ = (position.z - terrainPos.z) / data.size.z;
-                
-                return data.GetInterpolatedNormal(normX, normZ);
+                if (normX >= 0f && normX <= 1f && normZ >= 0f && normZ <= 1f)
+                    return data.GetInterpolatedNormal(normX, normZ);
+            }
+
+            Vector3 rayOrigin = position + Vector3.up * 2000f;
+            int n = Physics.RaycastNonAlloc(rayOrigin, Vector3.down, s_raycastHits, 4000f, ~0, QueryTriggerInteraction.Ignore);
+            if (n > 0)
+            {
+                Array.Sort(s_raycastHits, 0, n, RaycastHitDistanceComparer.Instance);
+                for (int i = 0; i < n; i++)
+                {
+                    Collider c = s_raycastHits[i].collider;
+                    if (c is TerrainCollider || c.GetComponent<Terrain>() != null)
+                        return s_raycastHits[i].normal;
+                }
             }
 
             return Vector3.up;
@@ -151,7 +210,7 @@ namespace ThePale.Spawner
             // Random search
             for (int i = 0; i < attempts; i++)
             {
-                Vector2 offset = Random.insideUnitCircle * searchRadius;
+                Vector2 offset = UnityEngine.Random.insideUnitCircle * searchRadius;
                 Vector3 testPos = center + new Vector3(offset.x, 0, offset.y);
 
                 if (IsFlatTerrain(testPos, maxSlopeAngle))
@@ -172,18 +231,6 @@ namespace ThePale.Spawner
             {
                 SnapTransformToTerrain(child, yOffset, alignToSlope);
             }
-        }
-
-        /// <summary>
-        /// Get layer mask for terrain raycasting.
-        /// </summary>
-        private static int GetTerrainMask()
-        {
-            // Default: everything except Ignore Raycast
-            // You might want to customize this to only hit terrain layers
-            int mask = ~0; // All layers
-            mask &= ~(1 << 2); // Ignore "Ignore Raycast" layer
-            return mask;
         }
 
         /// <summary>

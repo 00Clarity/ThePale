@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /// <summary>
 /// First-person player arms controller with idle sway and punch attack.
@@ -65,8 +66,12 @@ public class PlayerArms : MonoBehaviour
         if (punchTimer > 0f)
             punchTimer -= Time.deltaTime;
         
-        // Check for punch input
-        if (Input.GetMouseButtonDown(0) && punchTimer <= 0f && !isPunching)
+        var mouse = Mouse.current;
+        if (Cursor.lockState == CursorLockMode.Locked &&
+            mouse != null &&
+            mouse.leftButton.wasPressedThisFrame &&
+            punchTimer <= 0f &&
+            !isPunching)
         {
             StartPunch();
         }

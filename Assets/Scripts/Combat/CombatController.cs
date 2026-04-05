@@ -1,9 +1,10 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using System.Collections;
 
 /// <summary>
-/// Handles player combat: attacking, blocking, weapon switching.
-/// Requires PlayerController for stamina access.
+/// Player combat: New Input System (matches <see cref="PlayerController"/>), block, weapon data.
+/// Forward movement + primary attack = Thrust; otherwise Overhead (GDD §3.2 first slice).
 /// </summary>
 public class CombatController : MonoBehaviour
 {
@@ -15,12 +16,20 @@ public class CombatController : MonoBehaviour
     public bool isBlocking = false;
     public bool canAttack = true;
     
+    [Header("Directional melee")]
+    [Tooltip("MoveInput.y must be at least this to count as Forward + Attack (Thrust).")]
+    [Range(0.1f, 1f)]
+    [SerializeField] private float forwardAttackThreshold = 0.35f;
+    
     [Header("Block Settings")]
     [Range(0f, 1f)]
-    public float blockDamageReduction = 0.7f;  // 70% damage blocked
+    public float blockDamageReduction = 0.7f;
     
     [Header("Debug")]
     public bool showDebugGizmos = true;
+    
+    /// <summary>Last attack kind used in the current or most recent swing (for VFX/anim hooks).</summary>
+    public MeleeAttackKind LastMeleeAttackKind { get; private set; } = MeleeAttackKind.Overhead;
     
     private PlayerController playerController;
     private HealthSystem healthSystem;
@@ -36,18 +45,14 @@ public class CombatController : MonoBehaviour
         if (playerController == null)
             Debug.LogError("[Combat] No PlayerController found!");
         
-        // Create default weapon if none equipped
         if (equippedWeapon == null)
-        {
             Debug.Log("[Combat] No weapon equipped, using fists");
-        }
     }
     
     void Update()
     {
         HandleInput();
         
-        // Blocking drains stamina
         if (isBlocking && equippedWeapon != null)
         {
             float drain = equippedWeapon.blockStaminaDrain * Time.deltaTime;
@@ -56,63 +61,61 @@ public class CombatController : MonoBehaviour
                 playerController.stamina -= drain;
             }
             else
-            {
-                // Out of stamina, force stop blocking
                 isBlocking = false;
-            }
         }
     }
     
     void HandleInput()
     {
-        // Don't process combat input when UI is open (cursor unlocked)
         if (Cursor.lockState != CursorLockMode.Locked)
         {
             isBlocking = false;
             return;
         }
         
-        // Left click = Attack
-        if (Input.GetMouseButtonDown(0) && canAttack && !isBlocking)
-        {
-            TryAttack();
-        }
+        var mouse = Mouse.current;
+        if (mouse == null)
+            return;
         
-        // Right click = Block (hold)
-        if (Input.GetMouseButton(1) && !isAttacking)
-        {
+        if (mouse.leftButton.wasPressedThisFrame && canAttack && !isBlocking)
+            TryAttack();
+        
+        if (mouse.rightButton.isPressed && !isAttacking)
             isBlocking = true;
-        }
         else
-        {
             isBlocking = false;
-        }
+    }
+    
+    MeleeAttackKind ResolveMeleeAttackKind()
+    {
+        if (playerController == null)
+            return MeleeAttackKind.Overhead;
+        return playerController.MoveInput.y >= forwardAttackThreshold
+            ? MeleeAttackKind.Thrust
+            : MeleeAttackKind.Overhead;
     }
     
     void TryAttack()
     {
         float staminaCost = equippedWeapon != null ? equippedWeapon.staminaCost : 10f;
         
-        // Check stamina
         if (playerController != null && playerController.stamina < staminaCost)
         {
             Debug.Log("[Combat] Not enough stamina to attack");
             return;
         }
         
-        // Consume stamina
         if (playerController != null)
-        {
             playerController.stamina -= staminaCost;
-        }
         
-        // Start attack
+        LastMeleeAttackKind = ResolveMeleeAttackKind();
+        
         if (attackCoroutine != null)
             StopCoroutine(attackCoroutine);
-        attackCoroutine = StartCoroutine(AttackSequence());
+        attackCoroutine = StartCoroutine(AttackSequence(LastMeleeAttackKind));
     }
     
-    IEnumerator AttackSequence()
+    IEnumerator AttackSequence(MeleeAttackKind kind)
     {
         isAttacking = true;
         canAttack = false;
@@ -120,70 +123,75 @@ public class CombatController : MonoBehaviour
         float windupTime = equippedWeapon != null ? equippedWeapon.windupTime : 0.1f;
         float recoveryTime = equippedWeapon != null ? equippedWeapon.recoveryTime : 0.2f;
         
-        Debug.Log("[Combat] Attack windup...");
+        Debug.Log($"[Combat] {kind} windup...");
         
-        // Windup phase
         yield return new WaitForSeconds(windupTime);
         
-        // Deal damage at the peak of the swing
-        PerformHitDetection();
+        PerformHitDetection(kind);
         
-        Debug.Log("[Combat] Attack recovery...");
+        Debug.Log($"[Combat] {kind} recovery...");
         
-        // Recovery phase
         yield return new WaitForSeconds(recoveryTime);
         
         isAttacking = false;
         canAttack = true;
     }
     
-    void PerformHitDetection()
+    void PerformHitDetection(MeleeAttackKind kind)
     {
         float range = equippedWeapon != null ? equippedWeapon.attackRange : 2.5f;
-        float angle = equippedWeapon != null ? equippedWeapon.attackAngle : 90f;
+        float halfAngle = equippedWeapon != null ? equippedWeapon.attackAngle * 0.5f : 45f;
         float damage = equippedWeapon != null ? equippedWeapon.RollDamage() : 10f;
         
-        // Find all colliders in range
-        Collider[] hits = Physics.OverlapSphere(transform.position, range);
+        if (kind == MeleeAttackKind.Thrust)
+        {
+            range *= equippedWeapon != null ? equippedWeapon.thrustRangeMultiplier : 1.2f;
+            halfAngle = (equippedWeapon != null ? equippedWeapon.thrustAttackAngle : 36f) * 0.5f;
+            damage *= equippedWeapon != null ? equippedWeapon.thrustDamageMultiplier : 1f;
+        }
+        else
+        {
+            damage *= equippedWeapon != null ? equippedWeapon.overheadDamageMultiplier : 1.1f;
+        }
+        
+        Vector3 origin = transform.position + Vector3.up * 0.9f;
+        Collider[] hits = Physics.OverlapSphere(origin, range);
+        
+        DamageType dmgType = equippedWeapon != null ? equippedWeapon.damageType : DamageType.Physical;
         
         foreach (var hit in hits)
         {
-            // Don't hit self
             if (hit.gameObject == gameObject) continue;
             
-            // Check if target is in front of player (within attack angle)
-            Vector3 dirToTarget = (hit.transform.position - transform.position).normalized;
-            float angleToTarget = Vector3.Angle(transform.forward, dirToTarget);
+            Vector3 dirToTarget = (hit.transform.position - origin).normalized;
+            dirToTarget.y = 0f;
+            if (dirToTarget.sqrMagnitude < 0.001f) continue;
+            dirToTarget.Normalize();
             
-            if (angleToTarget <= angle / 2f)
+            Vector3 forwardFlat = transform.forward;
+            forwardFlat.y = 0f;
+            if (forwardFlat.sqrMagnitude < 0.001f) continue;
+            forwardFlat.Normalize();
+            
+            float angleToTarget = Vector3.Angle(forwardFlat, dirToTarget);
+            if (angleToTarget > halfAngle) continue;
+            
+            HealthSystem targetHealth = hit.GetComponent<HealthSystem>();
+            if (targetHealth != null)
             {
-                // Check for HealthSystem
-                HealthSystem targetHealth = hit.GetComponent<HealthSystem>();
-                if (targetHealth != null)
-                {
-                    DamageType dmgType = equippedWeapon != null ? equippedWeapon.damageType : DamageType.Physical;
-                    targetHealth.TakeDamage(damage, dmgType);
-                    Debug.Log($"[Combat] Hit {hit.gameObject.name} for {damage:F1} damage");
-                }
+                targetHealth.TakeDamage(damage, dmgType);
+                Debug.Log($"[Combat] {kind} hit {hit.gameObject.name} for {damage:F1}");
             }
         }
     }
     
-    /// <summary>
-    /// Called when this entity takes damage while blocking
-    /// </summary>
     public float ModifyIncomingDamage(float damage)
     {
         if (isBlocking)
-        {
             return damage * (1f - blockDamageReduction);
-        }
         return damage;
     }
     
-    /// <summary>
-    /// Equip a new weapon
-    /// </summary>
     public void EquipWeapon(WeaponData weapon)
     {
         equippedWeapon = weapon;
@@ -197,15 +205,14 @@ public class CombatController : MonoBehaviour
         float range = equippedWeapon != null ? equippedWeapon.attackRange : 1.5f;
         float angle = equippedWeapon != null ? equippedWeapon.attackAngle : 60f;
         
-        // Draw attack range sphere
+        Vector3 origin = transform.position + Vector3.up * 0.9f;
         Gizmos.color = new Color(1f, 0f, 0f, 0.2f);
-        Gizmos.DrawWireSphere(transform.position, range);
+        Gizmos.DrawWireSphere(origin, range);
         
-        // Draw attack arc
         Gizmos.color = Color.red;
-        Vector3 leftDir = Quaternion.Euler(0, -angle/2, 0) * transform.forward;
-        Vector3 rightDir = Quaternion.Euler(0, angle/2, 0) * transform.forward;
-        Gizmos.DrawRay(transform.position, leftDir * range);
-        Gizmos.DrawRay(transform.position, rightDir * range);
+        Vector3 leftDir = Quaternion.Euler(0, -angle / 2f, 0) * transform.forward;
+        Vector3 rightDir = Quaternion.Euler(0, angle / 2f, 0) * transform.forward;
+        Gizmos.DrawRay(origin, leftDir * range);
+        Gizmos.DrawRay(origin, rightDir * range);
     }
 }

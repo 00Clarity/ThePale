@@ -251,4 +251,84 @@ The terrain has a **NavMeshSurface** component that bakes walkable areas.
 
 ---
 
-*Last updated: February 1, 2026*
+## 7. Player controller & stamina
+
+**Script:** `Assets/Scripts/Player/PlayerController.cs`  
+**Requirements:** `CharacterController`, **New Input System** (`Keyboard` / `Mouse`).
+
+| Behavior | Notes |
+|----------|--------|
+| Move | WASD, world-relative to facing |
+| Look | Mouse delta, pitch on child camera |
+| Sprint | Hold Shift while moving forward; drains stamina |
+| Jump | Space; stamina cost |
+| Stamina | `stamina` property + `OnStaminaChanged`; slower regen when `SetInCombat(true)` |
+| UI lock | `canLook = false` when menus need mouse; combat also checks `Cursor.lockState` |
+
+**Other systems:** expose `MoveInput` (normalized x/y) for directional combat.
+
+---
+
+## 8. Combat (Input System + directional melee v1)
+
+**Scripts:** `Assets/Scripts/Combat/CombatController.cs`, `WeaponData.cs`, `CombatTypes.cs`  
+**Requires:** `PlayerController`, `HealthSystem` on same GameObject; child `Camera` for future use.
+
+| Input | Action |
+|-------|--------|
+| Mouse left (press) | Attack |
+| Mouse right (hold) | Block (stamina drain from weapon) |
+
+**GDD §3.2 slice:** While **forward** movement input is held (`MoveInput.y` ≥ threshold, default **0.35**), primary attack is **Thrust** (narrower cone, longer reach, `thrustDamageMultiplier`). Otherwise **Overhead** (wider arc, `overheadDamageMultiplier`). Tunables on each `WeaponData` asset.
+
+**Legacy input:** Removed — do not use `Input.GetMouseButton` for this controller.
+
+**Player arms:** `PlayerArms.cs` also uses the New Input System + cursor lock for punch animation. If both **CombatController** and **PlayerArms** are active on the player, the same click can trigger **weapon swing + punch** — disable punch on arms or remove overlapping damage for weapon gameplay.
+
+---
+
+## 9. Island terrain generator
+
+**Script:** `Assets/Scripts/World/PaleIslandGenerator.cs` (on **Terrain**)
+
+- **Context menu:** Generate Island, Randomize (new seed + generate).
+- Outputs a large island heightmap (rivers, lakes, peaks); constants `WORLD_SIZE` / resolution live in script.
+- **End of generate:** calls `BakeNavMesh()` — adds/uses `NavMeshSurface`, **PhysicsColliders** collection mode (aligned with village building colliders).
+
+**Workflow:** See `docs/WORLD_WORKFLOW.md` (locked scene vs regen pipeline).
+
+---
+
+## 9.1 Village spawner slope handling (hillsides)
+
+**Files:** `Assets/Scripts/VillageSpawner/Core/VillageSpawner.cs`, `.../Data/VillageTemplate.cs`
+
+Goal: keep most buildings **upright** even when the village lands on a hillside.
+
+- **Default behavior (upright buildings)**: for buildings with `BuildingDefinition.alignToTerrain = false`, the spawner rejects steep ground and can “slide” the candidate to a nearby flatter patch.
+- **Template tuning** (on `VillageTemplate`):
+  - `maxSlopeAngleDegrees` (default **12**): maximum slope allowed for upright placement.
+  - `flatSpotSearchRadius` (default **18**): search radius for a flatter nearby spot (0 disables).
+- **When to allow tilting**: set `alignToTerrain = true` on definitions that can follow slopes (small props, fences, etc.).
+
+---
+
+## 10. Colony player orders (pre–§3.6 management)
+
+**Goal:** Resource gates + APIs before full colony UI.
+
+| Script | Role |
+|--------|------|
+| `Assets/Scripts/VillageSimulation/Colony/ColonyResourceWallet.cs` | Stockpile: wood / stone / food; `TrySpend`, `CanAfford`, `Add*` |
+| `Assets/Scripts/VillageSimulation/Colony/ColonyPlayerOrders.cs` | `TryOrderBuild(BuildingDefinition, position, out built)`; `TryAssignWorkplace(NPCIdentity, Location)` |
+| `BuildingDefinition` | **Colony — build costs** fields: `buildCostWood`, `buildCostStone`, `buildCostFood` |
+| `VillageSpawner` | `SpawnSingleBuildingAt(definition, worldPosition)` — full Location setup + `RefreshEntityLists` + NavMesh rebake |
+| `NPCIdentity` | `AssignWorkplace(Location)` — sets job site, `Schedule.hasJob = true`, publishes `NPCWorkplaceReassignedEvent` |
+
+**Setup:** Add `ColonyResourceWallet` + `ColonyPlayerOrders` to a manager object; assign **Wallet**, **Village Spawner** (same one used for villages). Give building assets non-zero costs to test.
+
+**Events:** `ColonyStructurePlacedEvent`, `NPCWorkplaceReassignedEvent` on `EventBus`.
+
+---
+
+*Last updated: April 1, 2026*

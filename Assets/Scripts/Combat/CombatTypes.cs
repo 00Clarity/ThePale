@@ -32,3 +32,14 @@ public enum WeaponType
     DualWield,
     Fists
 }
+
+/// <summary>
+/// GDD §3.2 melee attack families. Only Overhead and Thrust are resolved in combat v1.
+/// </summary>
+public enum MeleeAttackKind
+{
+    Overhead,
+    Thrust,
+    Slash,
+    DefensiveSwing
+}

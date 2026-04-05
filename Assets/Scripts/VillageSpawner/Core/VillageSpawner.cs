@@ -55,6 +55,34 @@ namespace ThePale.Spawner
         [Tooltip("Additional Y offset after snapping")]
         public float globalYOffset = 0f;
 
+        [Header("Interactables")]
+        [Tooltip("If true, spawner will NOT spawn BuildingDefinition interactables (forces empty building shells).")]
+        public bool disableAllInteractables = false;
+
+        [Header("Terrain Controls (Overrides)")]
+        [Tooltip("If true, use the values below instead of the VillageTemplate terrain settings.")]
+        public bool overrideTerrainControls = false;
+
+        [Tooltip("Max slope (degrees) allowed for upright buildings (alignToTerrain=false).")]
+        [Range(0f, 60f)]
+        public float maxSlopeAngleDegreesOverride = 12f;
+
+        [Tooltip("If a candidate is too steep, search within this radius (meters) for a flatter nearby spot. 0 disables.")]
+        [Range(0f, 60f)]
+        public float flatSpotSearchRadiusOverride = 18f;
+
+        [Header("Terracing (Overrides)")]
+        [Tooltip("If true, flattens terrain under each upright building footprint (prevents downhill gaps).")]
+        public bool enableTerracingOverride = true;
+
+        [Tooltip("Footprint radius multiplier used for terracing (1 = use footprint estimate).")]
+        [Range(0.5f, 1.5f)]
+        public float terraceFootprintMultiplierOverride = 0.95f;
+
+        [Tooltip("Blend ring width (meters) for smoothing terrace edge into the hillside.")]
+        [Range(0f, 25f)]
+        public float terraceBlendWidthOverride = 6f;
+
         [Header("Debug")]
         [Tooltip("Draw gizmos showing village area and building positions")]
         public bool showDebugGizmos = true;
@@ -131,6 +159,44 @@ namespace ThePale.Spawner
             
             _hasSpawned = true;
             Log($"Village complete: {_spawnedBuildings.Count} buildings, {_spawnedNPCs.Count} NPCs");
+        }
+
+        /// <summary>
+        /// Colony / player order: spawn one building at a world position (full setup + NavMesh rebake).
+        /// Deduct resources in ThePale.Core.ColonyPlayerOrders (or equivalent) before calling.
+        /// </summary>
+        public GameObject SpawnSingleBuildingAt(BuildingDefinition definition, Vector3 worldPosition)
+        {
+            if (definition == null)
+            {
+                Debug.LogError("[VillageSpawner] SpawnSingleBuildingAt: null definition");
+                return null;
+            }
+
+            Transform parent = GetOrCreateColonyBuildingsRoot();
+            int index = _spawnedBuildings.Count;
+            SpawnBuilding(definition, worldPosition, index, parent);
+
+            if (_spawnedBuildings.Count == 0)
+                return null;
+
+            GameObject built = _spawnedBuildings[_spawnedBuildings.Count - 1];
+            if (VillageManager.Instance != null)
+                VillageManager.Instance.RefreshEntityLists();
+            RebakeNavMesh();
+            return built;
+        }
+
+        Transform GetOrCreateColonyBuildingsRoot()
+        {
+            const string rootName = "ColonyBuildings_Runtime";
+            Transform existing = transform.Find(rootName);
+            if (existing != null)
+                return existing;
+            GameObject go = new GameObject(rootName);
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = Vector3.zero;
+            return go.transform;
         }
 
         /// <summary>
@@ -213,10 +279,11 @@ namespace ThePale.Spawner
             }
             requests.Sort((a, b) => b.definition.priority.CompareTo(a.definition.priority));
 
-            // Spawn each building
-            foreach (var request in requests)
+            // Spawn each building — layoutSlotIndex drives Grid/Ring/Linear (not collision-retry index)
+            for (int layoutSlot = 0; layoutSlot < requests.Count; layoutSlot++)
             {
-                Vector3? position = FindBuildingPosition(request.definition);
+                BuildingSpawnRequest request = requests[layoutSlot];
+                Vector3? position = FindBuildingPosition(request.definition, layoutSlot);
                 if (position.HasValue)
                 {
                     SpawnBuilding(request.definition, position.Value, request.index, buildingsContainer.transform);
@@ -228,22 +295,25 @@ namespace ThePale.Spawner
             }
         }
 
-        private Vector3? FindBuildingPosition(BuildingDefinition definition)
+        private Vector3? FindBuildingPosition(BuildingDefinition definition, int layoutSlotIndex)
         {
             float radius = template.villageRadius;
             float minSpacing = Mathf.Max(definition.minSpacing, template.minBuildingSpacing);
+            float newFootprint = GetFootprintRadius(definition);
 
             for (int attempt = 0; attempt < template.maxPlacementAttempts; attempt++)
             {
-                Vector3 candidate = GeneratePosition(radius, attempt);
+                Vector3 candidate = GeneratePosition(radius, layoutSlotIndex, attempt);
 
-                // Check spacing from other buildings
                 bool validPosition = true;
+                Vector2 candXZ = new Vector2(candidate.x, candidate.z);
                 foreach (var existing in buildingData)
                 {
-                    float distance = Vector3.Distance(candidate, existing.position);
-                    float requiredSpacing = Mathf.Max(minSpacing, existing.definition.minSpacing);
-                    if (distance < requiredSpacing)
+                    Vector2 exXZ = new Vector2(existing.position.x, existing.position.z);
+                    float horizontal = Vector2.Distance(candXZ, exXZ);
+                    float existingFootprint = GetFootprintRadius(existing.definition);
+                    float required = Mathf.Max(minSpacing, newFootprint + existingFootprint + template.clearancePadding);
+                    if (horizontal < required)
                     {
                         validPosition = false;
                         break;
@@ -255,9 +325,19 @@ namespace ThePale.Spawner
                     // Check terrain slope if needed
                     if (snapToTerrain && !definition.alignToTerrain)
                     {
-                        if (!TerrainUtility.IsFlatTerrain(candidate, 45f))
+                        float maxSlope = ResolveMaxSlopeAngleDegrees();
+                        float searchRadius = ResolveFlatSpotSearchRadius();
+
+                        if (!TerrainUtility.IsFlatTerrain(candidate, maxSlope))
                         {
-                            validPosition = false;
+                            if (searchRadius > 0.01f)
+                            {
+                                candidate = TerrainUtility.FindFlatSpot(candidate, searchRadius, maxSlope, attempts: 28);
+                                candXZ = new Vector2(candidate.x, candidate.z);
+                            }
+
+                            if (!TerrainUtility.IsFlatTerrain(candidate, maxSlope))
+                                validPosition = false;
                         }
                     }
                 }
@@ -271,49 +351,98 @@ namespace ThePale.Spawner
             return null;
         }
 
-        private Vector3 GeneratePosition(float radius, int attempt)
+        private Vector3 GeneratePosition(float radius, int layoutSlotIndex, int retryAttempt)
         {
             Vector3 center = transform.position;
+            int total = Mathf.Max(1, template.TotalBuildings);
+            float spread = Mathf.Max(0.4f, template.spreadMultiplier);
+            float densityBoost = Mathf.Clamp(Mathf.Sqrt(total) * 0.2f, 1f, 1.75f);
 
             switch (template.layout)
             {
                 case VillageLayout.Clustered:
-                    // Earlier placements (higher priority) closer to center
-                    float clusterRadius = radius * (0.3f + (float)attempt / template.maxPlacementAttempts * 0.7f);
-                    return center + RandomInCircle(clusterRadius);
+                {
+                    float t = (float)retryAttempt / Mathf.Max(1, template.maxPlacementAttempts - 1);
+                    float clusterRadius = radius * spread * densityBoost * Mathf.Lerp(0.5f, 1f, t);
+                    float slotAngle = Mathf.Repeat(layoutSlotIndex * 2.39996323f, Mathf.PI * 2f);
+                    float radialJitter = RandomRange(-0.12f, 0.12f) * clusterRadius;
+                    float r = Mathf.Clamp(clusterRadius + radialJitter, radius * 0.12f, radius * 1.05f);
+                    float wander = RandomRange(-0.35f, 0.35f) * clusterRadius;
+                    Vector3 ring = new Vector3(Mathf.Cos(slotAngle), 0f, Mathf.Sin(slotAngle)) * (r * 0.65f + wander);
+                    ring += RandomInCircle(clusterRadius * 0.45f);
+                    return center + ring;
+                }
 
                 case VillageLayout.Grid:
-                    // Approximate grid
-                    int gridSize = Mathf.CeilToInt(Mathf.Sqrt(template.TotalBuildings));
-                    float spacing = radius * 2f / gridSize;
-                    int x = attempt % gridSize;
-                    int z = attempt / gridSize;
+                    int gridSize = Mathf.CeilToInt(Mathf.Sqrt(total));
+                    float cell = radius * 2f * spread / Mathf.Max(1, gridSize);
+                    int gx = layoutSlotIndex % gridSize;
+                    int gz = layoutSlotIndex / gridSize;
                     Vector3 gridPos = new Vector3(
-                        (x - gridSize / 2f) * spacing,
+                        (gx - gridSize / 2f) * cell,
                         0,
-                        (z - gridSize / 2f) * spacing
+                        (gz - gridSize / 2f) * cell
                     );
-                    // Add some randomness
-                    gridPos += RandomInCircle(spacing * 0.3f);
+                    gridPos += RandomInCircle(cell * 0.42f);
+                    gridPos += new Vector3(retryAttempt * 0.65f, 0f, retryAttempt * -0.35f);
                     return center + gridPos;
 
                 case VillageLayout.Linear:
-                    // Along a line
-                    float t = (float)attempt / template.TotalBuildings;
-                    float linePos = (t - 0.5f) * radius * 2f;
-                    return center + new Vector3(linePos, 0, RandomRange(-radius * 0.2f, radius * 0.2f));
+                    float tLin = total > 1 ? (float)layoutSlotIndex / (total - 1) : 0.5f;
+                    float linePos = (tLin - 0.5f) * radius * 2f * spread;
+                    return center + new Vector3(linePos, 0, RandomRange(-radius * 0.28f, radius * 0.28f) + retryAttempt * 0.55f);
 
                 case VillageLayout.Ring:
-                    // In a ring
-                    float angle = (float)attempt / template.TotalBuildings * Mathf.PI * 2f;
-                    angle += RandomRange(-0.2f, 0.2f);
-                    float ringRadius = radius * 0.7f + RandomRange(-radius * 0.1f, radius * 0.1f);
+                    float angle = (float)layoutSlotIndex / total * Mathf.PI * 2f;
+                    angle += RandomRange(-0.35f, 0.35f) + retryAttempt * 0.28f;
+                    float ringRadius = radius * (0.62f + RandomRange(0f, 0.18f)) * spread * densityBoost;
                     return center + new Vector3(Mathf.Cos(angle) * ringRadius, 0, Mathf.Sin(angle) * ringRadius);
 
                 case VillageLayout.Random:
                 default:
-                    return center + RandomInCircle(radius);
+                    return center + RandomInCircle(radius * spread * densityBoost);
             }
+        }
+
+        /// <summary>Horizontal clearance radius (XZ) for spacing — mesh estimate or explicit field.</summary>
+        float GetFootprintRadius(BuildingDefinition def)
+        {
+            if (def == null) return 4f;
+            if (def.placementFootprintRadius > 0.01f)
+                return def.placementFootprintRadius * Mathf.Max(Mathf.Abs(def.scale.x), Mathf.Abs(def.scale.z));
+            if (def.prefab != null)
+            {
+                float est = EstimatePrefabHorizontalFootprint(def.prefab, def.scale);
+                return Mathf.Max(est, def.minSpacing * 0.4f, 3f);
+            }
+            return Mathf.Max(def.minSpacing * 0.45f, 4f);
+        }
+
+        static float EstimatePrefabHorizontalFootprint(GameObject root, Vector3 definitionScale)
+        {
+            float maxR = 0f;
+            foreach (MeshFilter mf in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null) continue;
+                Bounds b = mf.sharedMesh.bounds;
+                Vector3 ls = mf.transform.lossyScale;
+                float hx = b.extents.x * Mathf.Abs(ls.x);
+                float hz = b.extents.z * Mathf.Abs(ls.z);
+                float pieceR = Mathf.Max(hx, hz);
+                Vector3 lp = root.transform.InverseTransformPoint(mf.transform.position);
+                float offset = Mathf.Sqrt(lp.x * lp.x + lp.z * lp.z);
+                maxR = Mathf.Max(maxR, offset + pieceR);
+            }
+            if (maxR < 0.05f)
+            {
+                foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
+                {
+                    Bounds wb = r.bounds;
+                    maxR = Mathf.Max(maxR, Mathf.Max(wb.extents.x, wb.extents.z));
+                }
+            }
+            float s = Mathf.Max(Mathf.Abs(definitionScale.x), Mathf.Abs(definitionScale.z), 0.01f);
+            return Mathf.Max(maxR * s, 2f);
         }
 
         private void SpawnBuilding(BuildingDefinition definition, Vector3 position, int index, Transform parent)
@@ -324,31 +453,55 @@ namespace ThePale.Spawner
                 position = TerrainUtility.SnapToTerrain(position, definition.terrainYOffset + globalYOffset);
             }
 
-            // Create building
+            // Create building — preserve prefab root rotation (FBX / Blender axis fix), then apply definition.rotationOffset in world space
             GameObject building;
+            Quaternion prefabWorldRotation = Quaternion.identity;
+            if (definition.prefab != null)
+                prefabWorldRotation = definition.prefab.transform.rotation;
+
             if (definition.prefab != null)
             {
-                building = Instantiate(definition.prefab, position, Quaternion.identity, parent);
+                building = Instantiate(definition.prefab, position, prefabWorldRotation, parent);
             }
             else
             {
-                // Placeholder cube
                 building = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                building.transform.position = position;
-                building.transform.parent = parent;
+                building.transform.SetPositionAndRotation(position, prefabWorldRotation);
+                building.transform.SetParent(parent, true);
                 building.transform.localScale = new Vector3(4, 3, 4);
             }
 
             building.name = $"{definition.buildingName}_{index + 1}";
 
-            // Apply scale and rotation
             building.transform.localScale = Vector3.Scale(building.transform.localScale, definition.scale);
-            building.transform.rotation = Quaternion.Euler(definition.rotationOffset);
+            if (definition.rotationOffset.sqrMagnitude > 1e-8f)
+                building.transform.rotation = Quaternion.Euler(definition.rotationOffset) * prefabWorldRotation;
+            else
+                building.transform.rotation = prefabWorldRotation;
 
-            // Align to terrain slope if needed
+            // Align to terrain slope if needed (before organic yaw so we spin around world up)
             if (snapToTerrain && definition.alignToTerrain)
             {
                 TerrainUtility.SnapTransformToTerrain(building.transform, definition.terrainYOffset + globalYOffset, true);
+            }
+
+            if (template != null && template.randomYawDegrees > 0.01f)
+            {
+                float yaw = RandomRange(-template.randomYawDegrees, template.randomYawDegrees);
+                building.transform.rotation = Quaternion.AngleAxis(yaw, Vector3.up) * building.transform.rotation;
+            }
+
+            // Hillside grounding: keep buildings from floating above terrain (better NavMesh access).
+            // If the slope is steep, this may clip into the uphill side; prefer this over hovering gaps.
+            if (snapToTerrain && !definition.alignToTerrain)
+            {
+                if (ResolveEnableTerracing())
+                {
+                    TerraceTerrainUnderBuilding(building, definition);
+                    // Re-snap pivot after terrain changes before final grounding.
+                    building.transform.position = TerrainUtility.SnapToTerrain(building.transform.position, definition.terrainYOffset + globalYOffset);
+                }
+                GroundBuildingToTerrain(building, definition);
             }
 
             // Add Location component
@@ -379,6 +532,10 @@ namespace ThePale.Spawner
             // Add MeshColliders to all mesh children so player can't walk through walls.
             // These colliders also block the NavMesh (baked with PhysicsColliders mode).
             AddBuildingColliders(building);
+
+            // Spawn optional interactables (kept separate for later gameplay systems).
+            // This runs after AddBuildingColliders so props do not accidentally get NavMesh obstacles.
+            SpawnBuildingInteractables(definition, building);
             
             // Mark building as static for performance
             building.isStatic = true;
@@ -399,6 +556,210 @@ namespace ThePale.Spawner
             });
 
             Log($"Spawned building: {building.name} at {position}");
+        }
+
+        void SpawnBuildingInteractables(BuildingDefinition definition, GameObject buildingRoot)
+        {
+            if (definition == null || buildingRoot == null) return;
+            if (disableAllInteractables) return;
+            if (!definition.spawnInteractables) return;
+            if (definition.interactablesPrefab == null) return;
+
+            Quaternion rot = definition.interactablesInheritRotation ? buildingRoot.transform.rotation : definition.interactablesPrefab.transform.rotation;
+            GameObject props = Instantiate(definition.interactablesPrefab, buildingRoot.transform.position, rot, buildingRoot.transform);
+            props.name = $"{buildingRoot.name}_Props";
+            props.transform.localPosition += definition.interactablesLocalOffset;
+
+            // Leave props non-static by default (likely to become interactive later).
+            props.isStatic = false;
+        }
+
+        void GroundBuildingToTerrain(GameObject building, BuildingDefinition definition)
+        {
+            if (building == null) return;
+
+            Bounds? boundsOpt = GetWorldBounds(building);
+            if (boundsOpt == null) return;
+            Bounds b = boundsOpt.Value;
+
+            float footprint = GetFootprintRadius(definition);
+            float r = Mathf.Max(1f, footprint * 0.65f);
+
+            Vector3 c = building.transform.position;
+            Vector3[] samples =
+            {
+                c,
+                c + building.transform.forward * r,
+                c - building.transform.forward * r,
+                c + building.transform.right * r,
+                c - building.transform.right * r
+            };
+
+            float minTerrainY = float.PositiveInfinity;
+            for (int i = 0; i < samples.Length; i++)
+            {
+                if (TerrainUtility.TrySampleTerrainWorldY(samples[i], out float y))
+                    minTerrainY = Mathf.Min(minTerrainY, y);
+            }
+
+            if (!float.IsFinite(minTerrainY)) return;
+
+            float bottomY = b.min.y;
+            float desiredBottomY = minTerrainY + definition.terrainYOffset + globalYOffset;
+            float delta = bottomY - desiredBottomY;
+
+            // Only adjust if we're floating (bottom above terrain).
+            if (delta > 0.001f)
+            {
+                building.transform.position -= new Vector3(0f, delta, 0f);
+            }
+        }
+
+        static Bounds? GetWorldBounds(GameObject root)
+        {
+            if (root == null) return null;
+            Renderer[] renderers = root.GetComponentsInChildren<Renderer>(true);
+            bool has = false;
+            Bounds b = default;
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                Renderer r = renderers[i];
+                if (r == null) continue;
+                if (!has)
+                {
+                    b = r.bounds;
+                    has = true;
+                }
+                else
+                    b.Encapsulate(r.bounds);
+            }
+            return has ? b : null;
+        }
+
+        void TerraceTerrainUnderBuilding(GameObject building, BuildingDefinition definition)
+        {
+            if (building == null || definition == null) return;
+            Terrain terrain = TerrainUtility.ResolveTerrainAt(building.transform.position);
+            if (terrain == null || terrain.terrainData == null) return;
+
+            TerrainData td = terrain.terrainData;
+            Vector3 terrainPos = terrain.transform.position;
+            Vector3 size = td.size;
+
+            float footprint = GetFootprintRadius(definition) * ResolveTerraceFootprintMultiplier();
+            float blend = ResolveTerraceBlendWidth();
+            float outer = Mathf.Max(0.1f, footprint + blend);
+
+            Vector3 c = building.transform.position;
+            if (!TerrainUtility.TrySampleTerrainWorldY(c, out float centerY))
+                return;
+
+            float targetWorldY = centerY + definition.terrainYOffset + globalYOffset;
+            float target01 = Mathf.Clamp01((targetWorldY - terrainPos.y) / Mathf.Max(0.01f, size.y));
+
+            int res = td.heightmapResolution;
+
+            int xMin = WorldToHeightmapX(td, terrainPos, c.x - outer);
+            int xMax = WorldToHeightmapX(td, terrainPos, c.x + outer);
+            int zMin = WorldToHeightmapZ(td, terrainPos, c.z - outer);
+            int zMax = WorldToHeightmapZ(td, terrainPos, c.z + outer);
+
+            int w = Mathf.Clamp(xMax - xMin + 1, 1, res);
+            int h = Mathf.Clamp(zMax - zMin + 1, 1, res);
+
+            float[,] heights = td.GetHeights(xMin, zMin, w, h);
+
+            float invSizeX = 1f / Mathf.Max(0.01f, size.x);
+            float invSizeZ = 1f / Mathf.Max(0.01f, size.z);
+
+            float innerR = Mathf.Max(0.1f, footprint);
+            float outerR = Mathf.Max(innerR + 0.01f, footprint + blend);
+
+            for (int zi = 0; zi < h; zi++)
+            {
+                float worldZ = HeightmapToWorldZ(td, terrainPos, zMin + zi);
+                for (int xi = 0; xi < w; xi++)
+                {
+                    float worldX = HeightmapToWorldX(td, terrainPos, xMin + xi);
+                    float dx = worldX - c.x;
+                    float dz = worldZ - c.z;
+                    float d = Mathf.Sqrt(dx * dx + dz * dz);
+                    if (d > outerR) continue;
+
+                    float t = d <= innerR ? 1f : 1f - Mathf.Clamp01((d - innerR) / Mathf.Max(0.01f, outerR - innerR));
+                    // Smoothstep for nicer edge.
+                    t = t * t * (3f - 2f * t);
+
+                    float cur = heights[zi, xi];
+                    heights[zi, xi] = Mathf.Lerp(cur, target01, t);
+                }
+            }
+
+            td.SetHeightsDelayLOD(xMin, zMin, heights);
+            td.SyncHeightmap();
+        }
+
+        static int WorldToHeightmapX(TerrainData td, Vector3 terrainPos, float worldX)
+        {
+            float nx = (worldX - terrainPos.x) / Mathf.Max(0.01f, td.size.x);
+            int res = td.heightmapResolution;
+            return Mathf.Clamp(Mathf.RoundToInt(nx * (res - 1)), 0, res - 1);
+        }
+
+        static int WorldToHeightmapZ(TerrainData td, Vector3 terrainPos, float worldZ)
+        {
+            float nz = (worldZ - terrainPos.z) / Mathf.Max(0.01f, td.size.z);
+            int res = td.heightmapResolution;
+            return Mathf.Clamp(Mathf.RoundToInt(nz * (res - 1)), 0, res - 1);
+        }
+
+        static float HeightmapToWorldX(TerrainData td, Vector3 terrainPos, int hx)
+        {
+            int res = td.heightmapResolution;
+            float nx = hx / (float)Mathf.Max(1, res - 1);
+            return terrainPos.x + nx * td.size.x;
+        }
+
+        static float HeightmapToWorldZ(TerrainData td, Vector3 terrainPos, int hz)
+        {
+            int res = td.heightmapResolution;
+            float nz = hz / (float)Mathf.Max(1, res - 1);
+            return terrainPos.z + nz * td.size.z;
+        }
+
+        float ResolveMaxSlopeAngleDegrees()
+        {
+            if (overrideTerrainControls)
+                return maxSlopeAngleDegreesOverride;
+            return template != null ? template.maxSlopeAngleDegrees : 12f;
+        }
+
+        float ResolveFlatSpotSearchRadius()
+        {
+            if (overrideTerrainControls)
+                return flatSpotSearchRadiusOverride;
+            return template != null ? template.flatSpotSearchRadius : 0f;
+        }
+
+        bool ResolveEnableTerracing()
+        {
+            if (overrideTerrainControls)
+                return enableTerracingOverride;
+            return template != null && template.enableTerracing;
+        }
+
+        float ResolveTerraceFootprintMultiplier()
+        {
+            if (overrideTerrainControls)
+                return terraceFootprintMultiplierOverride;
+            return template != null ? template.terraceFootprintMultiplier : 0.95f;
+        }
+
+        float ResolveTerraceBlendWidth()
+        {
+            if (overrideTerrainControls)
+                return terraceBlendWidthOverride;
+            return template != null ? template.terraceBlendWidth : 6f;
         }
 
         // ============================================
@@ -714,8 +1075,9 @@ namespace ThePale.Spawner
                     
                     // Size from mesh bounds
                     Bounds b = mf.sharedMesh.bounds;
-                    obs.size = b.size;
-                    obs.center = b.center;
+                    Vector3 ls = mf.transform.lossyScale;
+                    obs.size = Vector3.Scale(b.size, ls);
+                    obs.center = Vector3.Scale(b.center, ls);
                     
                     obstacleCount++;
                 }
@@ -742,8 +1104,9 @@ namespace ThePale.Spawner
                     obs.shape = NavMeshObstacleShape.Box;
                     
                     Bounds b = smr.sharedMesh.bounds;
-                    obs.size = b.size;
-                    obs.center = b.center;
+                    Vector3 ls = smr.transform.lossyScale;
+                    obs.size = Vector3.Scale(b.size, ls);
+                    obs.center = Vector3.Scale(b.center, ls);
                     
                     obstacleCount++;
                 }

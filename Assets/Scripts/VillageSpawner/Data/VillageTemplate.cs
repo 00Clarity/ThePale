@@ -30,6 +30,39 @@ namespace ThePale.Spawner
         [Tooltip("How buildings are arranged")]
         public VillageLayout layout = VillageLayout.Clustered;
 
+        [Header("Organic placement")]
+        [Tooltip("Extra gap (meters) added between building footprint radii so walls do not clip")]
+        public float clearancePadding = 3f;
+
+        [Tooltip("Random yaw applied to each building (±degrees). 0 = keep definition / prefab facing only.")]
+        [Range(0f, 180f)]
+        public float randomYawDegrees = 22f;
+
+        [Tooltip("Scales how far Clustered / Random candidates sit from village center (1 = default)")]
+        [Range(0.4f, 2f)]
+        public float spreadMultiplier = 1.15f;
+
+        [Header("Terrain placement")]
+        [Tooltip("Max slope (degrees) allowed for upright buildings (alignToTerrain=false).")]
+        [Range(0f, 60f)]
+        public float maxSlopeAngleDegrees = 12f;
+
+        [Tooltip("If a candidate is too steep, search within this radius (meters) for a flatter nearby spot. 0 disables.")]
+        [Range(0f, 60f)]
+        public float flatSpotSearchRadius = 18f;
+
+        [Header("Terrain terracing")]
+        [Tooltip("If true, flattens the terrain under each upright building footprint (prevents downhill gaps).")]
+        public bool enableTerracing = true;
+
+        [Tooltip("Footprint radius multiplier used for terracing (1 = use footprint estimate).")]
+        [Range(0.5f, 1.5f)]
+        public float terraceFootprintMultiplier = 0.95f;
+
+        [Tooltip("Blend ring width (meters) for smoothing terrace edge into the hillside.")]
+        [Range(0f, 25f)]
+        public float terraceBlendWidth = 6f;
+
         [Header("Buildings")]
         [Tooltip("What buildings to spawn and how many")]
         public BuildingEntry[] buildings;

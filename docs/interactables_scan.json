@@ -1,0 +1,1827 @@
+{
+  "root": "/Users/davidcapone/clawd/unity/the-pale/Assets/Models/town-prefabs",
+  "scanned": [
+    {
+      "blend": "tavern.blend",
+      "path": "/Users/davidcapone/clawd/unity/the-pale/Assets/Models/town-prefabs/tavern.blend",
+      "found": [
+        {
+          "name": "Lantern",
+          "type": "MESH",
+          "category": "light"
+        },
+        {
+          "name": "Lantern.001",
+          "type": "MESH",
+          "category": "light"
+        },
+        {
+          "name": "Lantern.002",
+          "type": "MESH",
+          "category": "light"
+        },
+        {
+          "name": "C-2.0a_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "C-2.0b_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "C-3.5a_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "C-3.5b_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "C0a_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "C0b_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "LBench_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "LBench_Seat2",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "LBench_Top",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "BarB0",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "BarB1",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "BarB2",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "BarShelf",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "BarShelf.001",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "BarShelf.002",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "BarShelf.003",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Crate1",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Crate2",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Crate3",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "SB0",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "SB1",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "SB2",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "SB3",
+          "type": "MESH",
+          "category": "storage"
+        }
+      ],
+      "counts_by_category": {
+        "light": 3,
+        "seating": 9,
+        "storage": 14
+      },
+      "missing": false
+    },
+    {
+      "blend": "blacksmith.blend",
+      "path": "/Users/davidcapone/clawd/unity/the-pale/Assets/Models/town-prefabs/blacksmith.blend",
+      "found": [
+        {
+          "name": "Anvil_Base",
+          "type": "MESH",
+          "category": "craft"
+        },
+        {
+          "name": "Anvil_Horn",
+          "type": "MESH",
+          "category": "craft"
+        },
+        {
+          "name": "Anvil_Top",
+          "type": "MESH",
+          "category": "craft"
+        },
+        {
+          "name": "Forge_Base",
+          "type": "MESH",
+          "category": "craft"
+        },
+        {
+          "name": "Forge_Chimney",
+          "type": "MESH",
+          "category": "craft"
+        },
+        {
+          "name": "Forge_Embers",
+          "type": "MESH",
+          "category": "craft"
+        },
+        {
+          "name": "Forge_Lip",
+          "type": "MESH",
+          "category": "craft"
+        },
+        {
+          "name": "Quench",
+          "type": "MESH",
+          "category": "storage"
+        }
+      ],
+      "counts_by_category": {
+        "craft": 7,
+        "storage": 1
+      },
+      "missing": false
+    },
+    {
+      "blend": "farm_building.blend",
+      "path": "/Users/davidcapone/clawd/unity/the-pale/Assets/Models/town-prefabs/farm_building.blend",
+      "found": [
+        {
+          "name": "FB1",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "FB2",
+          "type": "MESH",
+          "category": "storage"
+        }
+      ],
+      "counts_by_category": {
+        "storage": 2
+      },
+      "missing": false
+    },
+    {
+      "blend": "market_stall.blend",
+      "path": "/Users/davidcapone/clawd/unity/the-pale/Assets/Models/town-prefabs/market_stall.blend",
+      "found": [
+        {
+          "name": "B1",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Crate1",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Crate2",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Crate3",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Sack",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Sack.001",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Sack.002",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Shelf",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Shelf.001",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Shelf.002",
+          "type": "MESH",
+          "category": "storage"
+        }
+      ],
+      "counts_by_category": {
+        "storage": 10
+      },
+      "missing": false
+    },
+    {
+      "blend": "barracks.blend",
+      "path": "/Users/davidcapone/clawd/unity/the-pale/Assets/Models/town-prefabs/barracks.blend",
+      "found": [
+        {
+          "name": "Sconce_Bracket",
+          "type": "MESH",
+          "category": "light"
+        },
+        {
+          "name": "Sconce_Bracket.001",
+          "type": "MESH",
+          "category": "light"
+        },
+        {
+          "name": "Sconce_Div",
+          "type": "MESH",
+          "category": "light"
+        },
+        {
+          "name": "Sconce_Div.001",
+          "type": "MESH",
+          "category": "light"
+        },
+        {
+          "name": "Sconce_Torch",
+          "type": "MESH",
+          "category": "light"
+        },
+        {
+          "name": "Sconce_Torch.001",
+          "type": "MESH",
+          "category": "light"
+        },
+        {
+          "name": "Bench_Back",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Bench_Front",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Bench_Leg",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Bench_Leg.001",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Bench_Leg.002",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Bench_Leg.003",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Bunk1_LFrame",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk1_LMat",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk1_LPillow",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk1_Post",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk1_Post.001",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk1_Post.002",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk1_Post.003",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk1_UFrame",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk1_UMat",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk1_UPillow",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk2_LFrame",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk2_LMat",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk2_LPillow",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk2_Post",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk2_Post.001",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk2_Post.002",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk2_Post.003",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk2_UFrame",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk2_UMat",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk2_UPillow",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk3_LFrame",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk3_LMat",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk3_LPillow",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk3_Post",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk3_Post.001",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk3_Post.002",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk3_Post.003",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk3_UFrame",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk3_UMat",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk3_UPillow",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk4_LFrame",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk4_LMat",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk4_LPillow",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk4_Post",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk4_Post.001",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk4_Post.002",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk4_Post.003",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk4_UFrame",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk4_UMat",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bunk4_UPillow",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Chest_Body",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Chest_Latch",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Chest_Lid",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Table_Leg",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Leg.001",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Leg.002",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Leg.003",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Top",
+          "type": "MESH",
+          "category": "table"
+        }
+      ],
+      "counts_by_category": {
+        "light": 6,
+        "seating": 6,
+        "sleep": 40,
+        "storage": 3,
+        "table": 5
+      },
+      "missing": false
+    },
+    {
+      "blend": "guard_post.blend",
+      "path": "/Users/davidcapone/clawd/unity/the-pale/Assets/Models/town-prefabs/guard_post.blend",
+      "found": [
+        {
+          "name": "Torch",
+          "type": "MESH",
+          "category": "light"
+        },
+        {
+          "name": "TorchBr",
+          "type": "MESH",
+          "category": "light"
+        }
+      ],
+      "counts_by_category": {
+        "light": 2
+      },
+      "missing": false
+    },
+    {
+      "blend": "small_cottage_a.blend",
+      "path": "/Users/davidcapone/clawd/unity/the-pale/Assets/Models/town-prefabs/small_cottage_a.blend",
+      "found": [
+        {
+          "name": "Bed_Frame",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Leg",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Leg.001",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Leg.002",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Leg.003",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Mat",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Pillow",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Chest_Body",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Chest_Latch",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Chest_Lid",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Table_Top",
+          "type": "MESH",
+          "category": "table"
+        }
+      ],
+      "counts_by_category": {
+        "sleep": 7,
+        "storage": 3,
+        "table": 1
+      },
+      "missing": false
+    },
+    {
+      "blend": "small_cottage_b.blend",
+      "path": "/Users/davidcapone/clawd/unity/the-pale/Assets/Models/town-prefabs/small_cottage_b.blend",
+      "found": [
+        {
+          "name": "Bed_Frame",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Leg",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Leg.001",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Leg.002",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Leg.003",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Mat",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Pillow",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Barrel",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Barrel_Band1",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Barrel_Band2",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Shelf",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "ShelfBrL",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "ShelfBrR",
+          "type": "MESH",
+          "category": "storage"
+        }
+      ],
+      "counts_by_category": {
+        "sleep": 7,
+        "storage": 6
+      },
+      "missing": false
+    },
+    {
+      "blend": "small_cottage_c.blend",
+      "path": "/Users/davidcapone/clawd/unity/the-pale/Assets/Models/town-prefabs/small_cottage_c.blend",
+      "found": [
+        {
+          "name": "DoorFrame",
+          "type": "MESH",
+          "category": "door"
+        },
+        {
+          "name": "Firepit",
+          "type": "MESH",
+          "category": "light"
+        },
+        {
+          "name": "Bed_Frame",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Leg",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Leg.001",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Leg.002",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Leg.003",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Mat",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Pillow",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Chest_Body",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Chest_Latch",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Chest_Lid",
+          "type": "MESH",
+          "category": "storage"
+        }
+      ],
+      "counts_by_category": {
+        "door": 1,
+        "light": 1,
+        "sleep": 7,
+        "storage": 3
+      },
+      "missing": false
+    },
+    {
+      "blend": "medium_house_a.blend",
+      "path": "/Users/davidcapone/clawd/unity/the-pale/Assets/Models/town-prefabs/medium_house_a.blend",
+      "found": [
+        {
+          "name": "Chair1_Back",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair1_Leg",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair1_Leg.001",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair1_Leg.002",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair1_Leg.003",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair1_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair2_Back",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair2_Leg",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair2_Leg.001",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair2_Leg.002",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair2_Leg.003",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair2_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Bed_Frame",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Leg",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Leg.001",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Leg.002",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Leg.003",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Mat",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Pillow",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Chest_Body",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Chest_Latch",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Chest_Lid",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Shelf1",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Shelf2",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Table_Leg",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Leg.001",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Leg.002",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Leg.003",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Top",
+          "type": "MESH",
+          "category": "table"
+        }
+      ],
+      "counts_by_category": {
+        "seating": 12,
+        "sleep": 7,
+        "storage": 5,
+        "table": 5
+      },
+      "missing": false
+    },
+    {
+      "blend": "medium_house_b.blend",
+      "path": "/Users/davidcapone/clawd/unity/the-pale/Assets/Models/town-prefabs/medium_house_b.blend",
+      "found": [
+        {
+          "name": "Chair1_Back",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair1_Leg",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair1_Leg.001",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair1_Leg.002",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair1_Leg.003",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair1_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair2_Back",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair2_Leg",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair2_Leg.001",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair2_Leg.002",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair2_Leg.003",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair2_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Bed_Frame",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Leg",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Leg.001",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Leg.002",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Leg.003",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Mat",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed_Pillow",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Barrel",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Barrel_Band1",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Barrel_Band2",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Chest_Body",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Chest_Latch",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Chest_Lid",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Table_Leg",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Leg.001",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Leg.002",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Leg.003",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Top",
+          "type": "MESH",
+          "category": "table"
+        }
+      ],
+      "counts_by_category": {
+        "seating": 12,
+        "sleep": 7,
+        "storage": 6,
+        "table": 5
+      },
+      "missing": false
+    },
+    {
+      "blend": "medium_house_c.blend",
+      "path": "/Users/davidcapone/clawd/unity/the-pale/Assets/Models/town-prefabs/medium_house_c.blend",
+      "found": [
+        {
+          "name": "Chair1_Back",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair1_Leg",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair1_Leg.001",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair1_Leg.002",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair1_Leg.003",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair1_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair2_Back",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair2_Leg",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair2_Leg.001",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair2_Leg.002",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair2_Leg.003",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Chair2_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "LoftBed_Frame",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "LoftBed_Leg",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "LoftBed_Leg.001",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "LoftBed_Leg.002",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "LoftBed_Leg.003",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "LoftBed_Mat",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "LoftBed_Pillow",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Barrel1",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Barrel1_Band1",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Barrel1_Band2",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Barrel2",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Barrel2_Band1",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Barrel2_Band2",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "LoftChest_Body",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "LoftChest_Latch",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "LoftChest_Lid",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Table_Leg",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Leg.001",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Leg.002",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Leg.003",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Top",
+          "type": "MESH",
+          "category": "table"
+        }
+      ],
+      "counts_by_category": {
+        "seating": 12,
+        "sleep": 7,
+        "storage": 9,
+        "table": 5
+      },
+      "missing": false
+    },
+    {
+      "blend": "large_house_a.blend",
+      "path": "/Users/davidcapone/clawd/unity/the-pale/Assets/Models/town-prefabs/large_house_a.blend",
+      "found": [
+        {
+          "name": "C1_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "C2_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "C3_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "C4_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Bed1_Frame",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed1_Leg",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed1_Leg.001",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed1_Leg.002",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed1_Leg.003",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed1_Mat",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed1_Pillow",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed2_Frame",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed2_Leg",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed2_Leg.001",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed2_Leg.002",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed2_Leg.003",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed2_Mat",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed2_Pillow",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "B1",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "B2",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "B3",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Chest1_Body",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Chest1_Latch",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Chest1_Lid",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "KShelf",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "KShelf.001",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "KShelf.002",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Table_Leg",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Leg.001",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Leg.002",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Leg.003",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Top",
+          "type": "MESH",
+          "category": "table"
+        }
+      ],
+      "counts_by_category": {
+        "seating": 4,
+        "sleep": 14,
+        "storage": 9,
+        "table": 5
+      },
+      "missing": false
+    },
+    {
+      "blend": "large_house_b.blend",
+      "path": "/Users/davidcapone/clawd/unity/the-pale/Assets/Models/town-prefabs/large_house_b.blend",
+      "found": [
+        {
+          "name": "C0_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "C1_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "C2_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "C3_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "UBed1_Frame",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "UBed1_Leg",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "UBed1_Leg.001",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "UBed1_Leg.002",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "UBed1_Leg.003",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "UBed1_Mat",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "UBed1_Pillow",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "UBed2_Frame",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "UBed2_Leg",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "UBed2_Leg.001",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "UBed2_Leg.002",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "UBed2_Leg.003",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "UBed2_Mat",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "UBed2_Pillow",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "B1",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "B2",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "Table_Leg",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Leg.001",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Leg.002",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Leg.003",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "Table_Top",
+          "type": "MESH",
+          "category": "table"
+        }
+      ],
+      "counts_by_category": {
+        "seating": 4,
+        "sleep": 14,
+        "storage": 2,
+        "table": 5
+      },
+      "missing": false
+    },
+    {
+      "blend": "large_house_c.blend",
+      "path": "/Users/davidcapone/clawd/unity/the-pale/Assets/Models/town-prefabs/large_house_c.blend",
+      "found": [
+        {
+          "name": "Rug",
+          "type": "MESH",
+          "category": "misc"
+        },
+        {
+          "name": "GC00_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "GC01_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "GC02_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "GC10_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "GC11_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "GC12_Seat",
+          "type": "MESH",
+          "category": "seating"
+        },
+        {
+          "name": "Bed2_Frame",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed2_Leg",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed2_Leg.001",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed2_Leg.002",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed2_Leg.003",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed2_Mat",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "Bed2_Pillow",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "MasterBed_Frame",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "MasterBed_Leg",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "MasterBed_Leg.001",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "MasterBed_Leg.002",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "MasterBed_Leg.003",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "MasterBed_Mat",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "MasterBed_Pillow",
+          "type": "MESH",
+          "category": "sleep"
+        },
+        {
+          "name": "SB0",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "SB1",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "SB2",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "SB20",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "SB21",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "SShelf",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "SShelf.001",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "SShelf.002",
+          "type": "MESH",
+          "category": "storage"
+        },
+        {
+          "name": "GTable_Leg",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "GTable_Leg.001",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "GTable_Leg.002",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "GTable_Leg.003",
+          "type": "MESH",
+          "category": "table"
+        },
+        {
+          "name": "GTable_Top",
+          "type": "MESH",
+          "category": "table"
+        }
+      ],
+      "counts_by_category": {
+        "misc": 1,
+        "seating": 6,
+        "sleep": 14,
+        "storage": 8,
+        "table": 5
+      },
+      "missing": false
+    }
+  ],
+  "notes": [
+    "Heuristic scan: matches object names and material slot names against keyword lists.",
+    "If your meshes are not named descriptively, this will under-report.",
+    "Use this as a triage list for what to split into separate prefabs later."
+  ]
+}

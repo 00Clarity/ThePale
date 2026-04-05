@@ -149,6 +149,26 @@ namespace ThePale.Core
         public Location building;
     }
 
+    /// <summary>
+    /// Player placed a structure via colony orders (resources already deducted).
+    /// </summary>
+    public struct ColonyStructurePlacedEvent
+    {
+        public GameObject buildingRoot;
+        public string definitionName;
+        public Vector3 worldPosition;
+    }
+
+    /// <summary>
+    /// Player or system reassigned an NPC's workplace.
+    /// </summary>
+    public struct NPCWorkplaceReassignedEvent
+    {
+        public NPCIdentity npc;
+        public Location previousWorkplace;
+        public Location newWorkplace;
+    }
+
     // ============================================
     // ENUMS
     // ============================================

@@ -28,7 +28,17 @@ public class WeaponData : ScriptableObject
     
     [Header("Range")]
     public float attackRange = 2f;           // Melee reach
-    public float attackAngle = 60f;          // Arc in front of player
+    public float attackAngle = 60f;          // Arc in front of player (Overhead / default swing)
+    
+    [Header("Attack shape (GDD §3.2)")]
+    [Tooltip("Damage multiplier when attack is Overhead (standing / no forward input).")]
+    public float overheadDamageMultiplier = 1.1f;
+    [Tooltip("Damage multiplier for Forward + Attack (Thrust).")]
+    public float thrustDamageMultiplier = 1f;
+    [Tooltip("Reach multiplier for Thrust (narrow stab).")]
+    public float thrustRangeMultiplier = 1.2f;
+    [Tooltip("Total cone angle in degrees for Thrust hit check.")]
+    public float thrustAttackAngle = 36f;
     
     [Header("Type")]
     public WeaponType type = WeaponType.OneHanded;

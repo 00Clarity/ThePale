@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using System.Collections;
 using ThePale.Core;
+using ThePale.Spawner;
 
 /// <summary>
 /// Villager AI that becomes hostile when attacked.
@@ -151,9 +152,8 @@ public class HostileVillagerAI : MonoBehaviour
         
         Vector3 agentPos = agent.nextPosition;
         
-        Terrain terrain = Terrain.activeTerrain;
-        if (terrain != null)
-            agentPos.y = terrain.SampleHeight(agentPos) + terrain.transform.position.y;
+        if (TerrainUtility.TrySampleTerrainWorldY(agentPos, out float terrainY))
+            agentPos.y = terrainY;
         
         transform.position = agentPos;
         agent.nextPosition = transform.position;
